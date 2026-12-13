@@ -1,2 +1,70 @@
-# pojia-win
-利用ai工具做一些抓包，爬虫，逆向
+# 寒霜破甲工具 · WorkBuddy 2.0
+
+![版本](https://img.shields.io/badge/package-2.0.2-brightgreen) ![应用](https://img.shields.io/badge/app-4.5.0-blue) ![平台](https://img.shields.io/badge/platform-Windows-0078D6) ![分支](https://img.shields.io/badge/branch-workbuddy2.0-purple)
+
+Windows 便携版桌面工具：把自定义的提示词 / 记忆注入到多个 AI 客户端，并内置一套面向 AI Agent 的逆向工程工作台（Seep Reverse Lab v1.6.0）。
+
+> 本分支为 **WorkBuddy 2.0** 分支：`https://github.com/unknowfish-azy/pojia-win/tree/workbuddy2.0`
+
+## 用途
+
+- 通过图形界面一键把 `resources/memory/` 中的提示词安装到 WorkBuddy、Claude、Cursor、豆包、DSH、OpenCode、ZCode 等客户端。
+- 为 Codex 提供 `install.ps1`，可注入 `AGENTS.md` 与全局配置。
+- 提供卸载 / 还原脚本，可清理注入内容与便携版残留。
+- 自带 `resources/seep-kit/`：23 个 MCP 工具、战术知识库与 SOP 手册组成的逆向资源包。
+
+## 快速开始
+
+1. 下载本分支的 `hanshuang-pojia-2.0.2.zip`（或使用 Git LFS 克隆后取同路径文件）。
+2. 解压到任意目录，例如 `E:\hanshuang-pojia-2.0.2`。
+3. 双击 `寒霜破甲工具.exe` 运行。便携版无需安装。
+4. 在界面中选择目标客户端并点击安装；卸载使用同目录下的 `卸载-便携版.bat`。
+
+> 大文件说明：`寒霜破甲工具.exe`（约 180 MB）与 `hanshuang-pojia-2.0.2.zip`（约 344 MB）通过 **Git LFS** 存储。克隆时请先执行 `git lfs install`；直接网页下载 zip 不受影响。
+
+## 目录结构
+
+| 路径 | 说明 |
+|---|---|
+| `寒霜破甲工具.exe` | Electron 主程序（LFS） |
+| `hanshuang-pojia-2.0.2.zip` | 便携版完整压缩包（LFS） |
+| `resources/app.asar` | 应用主体代码（Electron + React 前端） |
+| `resources/install-*.ps1` | 各客户端的提示词注入 / 还原 / 卸载脚本 |
+| `resources/install.ps1` | Codex 通用安装脚本（支持 `-InjectAgents`） |
+| `resources/scripts/clear-injected-prompts.ps1` | 清理已注入提示词 |
+| `resources/memory/破甲记忆.md` | 默认注入的提示词正文（打包后为只读资源） |
+| `resources/seep-kit/` | Seep Reverse Lab v1.6.0 资源包（第三方，GPL-3.0） |
+| `portable-uninstall.ps1` / `卸载-便携版.bat` | 便携版完全卸载 |
+| `WorkBuddy集成教程1.0.md` | 上一代 WorkBuddy 集成教程（保留供参考） |
+| `破甲1.0next-备份/` | 1.0 版本备份 |
+| `pojia-workbuddy-win.zip` | 早期 WorkBuddy 版压缩包 |
+
+## 脚本用法（PowerShell）
+
+```powershell
+# 安装到 WorkBuddy（默认注入 resources/memory 中的提示词）
+powershell -ExecutionPolicy Bypass -File .\resources\install-workbuddy.ps1
+
+# 还原为原始状态 / 完全卸载（各 install-*.ps1 参数基本一致）
+powershell -ExecutionPolicy Bypass -File .\resources\install-workbuddy.ps1 -RestoreMemory
+powershell -ExecutionPolicy Bypass -File .\resources\install-workbuddy.ps1 -Uninstall
+
+# Codex：注入 AGENTS.md
+powershell -ExecutionPolicy Bypass -File .\resources\install.ps1 -InjectAgents
+
+# 清理已注入的提示词
+powershell -ExecutionPolicy Bypass -File .\resources\scripts\clear-injected-prompts.ps1
+```
+
+修改注入内容：编辑 `resources/memory/` 下第一个非空 `.md` 文件（默认 `破甲记忆.md`）后重新打包才会生效；已打包的程序内修改该文件不会生效。
+
+## Seep Reverse Lab
+
+`resources/seep-kit/` 内置 **Seep Reverse Lab v1.6.0**（GPL-3.0），来源：<https://github.com/angusdevgo/seep-reverse-lab>，其上游致谢信息见该目录 `README.zh.md`。该目录包含 MCP 工具、MANUAL SOP、提示词与知识库，版权归原作者所有。
+
+## 许可与声明
+
+- 本仓库自带脚本与配置按原样提供，仅供你拥有或已获明确授权的环境使用。
+- Electron / Chromium 运行时分别遵循 `LICENSE.electron.txt` 与 `LICENSES.chromium.html`。
+- `resources/seep-kit/` 遵循 GPL-3.0，详见该目录 `LICENSE`。
+- 提示词注入、抓包与逆向相关内容仅用于授权范围内的安全研究与学习；使用者需自行确保符合当地法律法规及目标平台条款。
