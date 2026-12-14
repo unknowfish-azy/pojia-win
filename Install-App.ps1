@@ -47,7 +47,7 @@ $Config = @{
     '1.0' = @{
         Name   = '破甲next 1.0 (v1.2.0)'
         Desc   = '命令行装载台，双击 start-console.bat 启动'
-        Url    = 'https://raw.githubusercontent.com/unknowfish-azy/pojia-win/workbuddy2.0/pojia-workbuddy-win.zip'
+        Url    = 'https://media.githubusercontent.com/media/unknowfish-azy/pojia-win/workbuddy2.0/pojia-workbuddy-win.zip'
         Sha256 = '4e1a14e945fa5e6afee1e88a2ca28bf7c23c8a8071b83d68f3af879531e221b0'
         Entry  = 'start-console.bat'
         Dir    = 'HanshuangPojia-1.0'
@@ -89,11 +89,13 @@ try {
         # 优先用系统自带工具，避免 PATH 中存在 Git/WSL 的同名程序导致参数语义不同
         $curl = Join-Path (Join-Path $env:WINDIR 'System32') 'curl.exe'
         if (-not (Test-Path -LiteralPath $curl)) { $curl = (Get-Command curl.exe -ErrorAction SilentlyContinue).Source }
+        $downloaded = $false
         if ($curl) {
             & $curl -L --fail --retry 3 --retry-delay 2 --progress-bar -o $zip $c.Url
-            if ($LASTEXITCODE -ne 0) { throw ('下载失败，curl 退出码: {0}' -f $LASTEXITCODE) }
+            if ($LASTEXITCODE -eq 0) { $downloaded = $true }
+            else { Write-Host ('curl 下载失败（退出码 {0}），改用 PowerShell 下载...' -f $LASTEXITCODE) -ForegroundColor Yellow }
         }
-        else {
+        if (-not $downloaded) {
             Invoke-WebRequest -Uri $c.Url -OutFile $zip -UseBasicParsing
         }
     }
