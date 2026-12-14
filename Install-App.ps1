@@ -84,9 +84,11 @@ try {
     else {
         $zip = Join-Path $tmp 'package.zip'
         Write-Host ('正在下载安装包（2.0 约 344 MB，请耐心等待）: {0}' -f $c.Url) -ForegroundColor Cyan
-        $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+        # 优先用系统自带工具，避免 PATH 中存在 Git/WSL 的同名程序导致参数语义不同
+        $curl = Join-Path (Join-Path $env:WINDIR 'System32') 'curl.exe'
+        if (-not (Test-Path -LiteralPath $curl)) { $curl = (Get-Command curl.exe -ErrorAction SilentlyContinue).Source }
         if ($curl) {
-            & curl.exe -L --fail --retry 3 --retry-delay 2 --progress-bar -o $zip $c.Url
+            & $curl -L --fail --retry 3 --retry-delay 2 --progress-bar -o $zip $c.Url
             if ($LASTEXITCODE -ne 0) { throw ('下载失败，curl 退出码: {0}' -f $LASTEXITCODE) }
         }
         else {
@@ -104,9 +106,10 @@ try {
     Write-Host '正在解压...'
     $extractRoot = Join-Path $tmp 'unpacked'
     New-Item -ItemType Directory -Path $extractRoot -Force | Out-Null
-    $tar = Get-Command tar.exe -ErrorAction SilentlyContinue
+    $tar = Join-Path (Join-Path $env:WINDIR 'System32') 'tar.exe'
+    if (-not (Test-Path -LiteralPath $tar)) { $tar = (Get-Command tar.exe -ErrorAction SilentlyContinue).Source }
     if ($tar) {
-        & tar.exe -xf $zip -C $extractRoot
+        & $tar -xf $zip -C $extractRoot
         if ($LASTEXITCODE -ne 0) { throw ('解压失败，tar 退出码: {0}' -f $LASTEXITCODE) }
     }
     else {
@@ -124,10 +127,11 @@ try {
 
     New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
     Write-Host '正在复制文件...'
-    $robo = Get-Command robocopy.exe -ErrorAction SilentlyContinue
+    $robo = Join-Path (Join-Path $env:WINDIR 'System32') 'robocopy.exe'
+    if (-not (Test-Path -LiteralPath $robo)) { $robo = (Get-Command robocopy.exe -ErrorAction SilentlyContinue).Source }
     if ($robo) {
         # robocopy /E 会包含隐藏目录（1.0 包内含 .git / .workbuddy）
-        & robocopy.exe $source $InstallDir /E /COPY:DAT /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+        & $robo $source $InstallDir /E /COPY:DAT /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
         if ($LASTEXITCODE -ge 8) { throw ('复制失败，robocopy 退出码: {0}' -f $LASTEXITCODE) }
     }
     else {
