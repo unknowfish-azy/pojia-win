@@ -39,6 +39,20 @@ Release 页面直接提供 zip 下载，也可以配合下面的 `安装-2.0.bat
 - 2.0 → `%LOCALAPPDATA%\Programs\HanshuangPojia-2.0`
 - 1.0 → `%LOCALAPPDATA%\Programs\HanshuangPojia-1.0`
 
+### 两个版本都装后如何区分
+
+两个版本**可以共存，互不覆盖**（目录和快捷方式名都不同）。装完后从以下几处即可确认：
+
+| 区分点 | 寒霜破甲工具 2.0 | 破甲next 1.0 (v1.2.0) |
+|---|---|---|
+| 安装目录 | `%LOCALAPPDATA%\Programs\HanshuangPojia-2.0` | `%LOCALAPPDATA%\Programs\HanshuangPojia-1.0` |
+| 桌面 / 开始菜单快捷方式 | `寒霜破甲工具 2.0.lnk`（图标取自程序本身） | `破甲next 1.0 (v1.2.0).lnk` |
+| 入口程序 | `寒霜破甲工具.exe`（Electron 图形界面） | `start-console.bat`（命令行装载台，启动时会弹出黑色控制台窗口） |
+| 目录内版本标识 | `VERSION.txt` 第一行「产品」写明名称与版本 | 同左 |
+| 体积 | 主程序约 188 MB | 压缩包约 6 MB |
+
+最直接的判断：**桌面图标名字不同**。若快捷方式被改名或丢失，打开安装目录看 `VERSION.txt` 第一行即可。
+
 > 注意：不要点击 GitHub 页面上的「Code → Download ZIP」来安装 2.0，那样只会得到 Git LFS 指针文件（不是真正的程序）。请用上述安装器，或单独下载 `hanshuang-pojia-2.0.2.zip`。
 
 也可以从任意 PowerShell 一行安装，无需先下载本仓库：

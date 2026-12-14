@@ -38,6 +38,7 @@ try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 $Config = @{
     '2.0' = @{
         Name   = '寒霜破甲工具 2.0'
+        Desc   = 'Electron 图形界面，双击 寒霜破甲工具.exe 启动'
         Url    = 'https://media.githubusercontent.com/media/unknowfish-azy/pojia-win/workbuddy2.0/hanshuang-pojia-2.0.2.zip'
         Sha256 = '094bc84247283b05cf701fedef3997798eb3f5f69eb2a712ecd5aab776de4b9f'
         Entry  = '寒霜破甲工具.exe'
@@ -45,6 +46,7 @@ $Config = @{
     }
     '1.0' = @{
         Name   = '破甲next 1.0 (v1.2.0)'
+        Desc   = '命令行装载台，双击 start-console.bat 启动'
         Url    = 'https://raw.githubusercontent.com/unknowfish-azy/pojia-win/workbuddy2.0/pojia-workbuddy-win.zip'
         Sha256 = '1e27e87ab103bcf92dfd69b6fbae49cf92ee40caa4612977807c717b2894b231'
         Entry  = 'start-console.bat'
@@ -153,6 +155,10 @@ try {
             $sc.TargetPath = $target
             $sc.WorkingDirectory = $InstallDir
             $sc.Description = $c.Name
+            # 可执行入口使用程序自身图标，让两个版本在桌面上也能一眼区分
+            if ($c.Entry.ToLowerInvariant().EndsWith('.exe')) {
+                $sc.IconLocation = ($target + ',0')
+            }
             $sc.Save()
         }
     }
@@ -163,6 +169,18 @@ try {
         ('installed=' + (Get-Date -Format o)),
         ('source=' + $c.Url)
     ) | Set-Content -LiteralPath (Join-Path $InstallDir 'INSTALL-INFO.txt') -Encoding UTF8
+
+    # 直观的版本标识，打开安装目录即可确认当前装的是哪一个版本
+    $versionNote = @(
+        ('产品: ' + $c.Name),
+        ('版本: ' + $Version),
+        ('说明: ' + $c.Desc),
+        ('入口: ' + $c.Entry),
+        ('安装目录: ' + $InstallDir),
+        ('安装时间: ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')),
+        ''
+    ) -join "`r`n"
+    Set-Content -LiteralPath (Join-Path $InstallDir 'VERSION.txt') -Value $versionNote -Encoding UTF8
 
     Write-Host ''
     Write-Host ('安装完成: {0}' -f $InstallDir) -ForegroundColor Green
