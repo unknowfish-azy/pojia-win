@@ -47,7 +47,7 @@ Release 页面直接提供 zip 下载，也可以配合下面的 `安装-2.0.bat
 |---|---|---|
 | 安装目录 | `%LOCALAPPDATA%\Programs\HanshuangPojia-2.0` | `%LOCALAPPDATA%\Programs\HanshuangPojia-1.0` |
 | 桌面 / 开始菜单快捷方式 | `寒霜破甲工具 2.0.lnk`（图标取自程序本身） | `破甲next 1.0 (v1.2.0).lnk` |
-| 入口程序 | `寒霜破甲工具.exe`（Electron 图形界面） | `start-console.bat`（命令行装载台，启动时会弹出黑色控制台窗口） |
+| 入口程序 | `寒霜破甲工具.exe`（Electron 图形界面） | `start-console.bat`（命令行装载台，窗口标题与状态栏显示 1.0 (v1.2.0)） |
 | 目录内版本标识 | `VERSION.txt` 第一行「产品」写明名称与版本 | 同左 |
 | 体积 | 主程序约 188 MB | 压缩包约 6 MB |
 

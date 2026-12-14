@@ -48,7 +48,7 @@ $Config = @{
         Name   = '破甲next 1.0 (v1.2.0)'
         Desc   = '命令行装载台，双击 start-console.bat 启动'
         Url    = 'https://raw.githubusercontent.com/unknowfish-azy/pojia-win/workbuddy2.0/pojia-workbuddy-win.zip'
-        Sha256 = '1e27e87ab103bcf92dfd69b6fbae49cf92ee40caa4612977807c717b2894b231'
+        Sha256 = '4e1a14e945fa5e6afee1e88a2ca28bf7c23c8a8071b83d68f3af879531e221b0'
         Entry  = 'start-console.bat'
         Dir    = 'HanshuangPojia-1.0'
     }
