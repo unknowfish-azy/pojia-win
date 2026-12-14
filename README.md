@@ -13,6 +13,15 @@ Windows 便携版桌面工具：把自定义的提示词 / 记忆注入到多个
 - 提供卸载 / 还原脚本，可清理注入内容与便携版残留。
 - 自带 `resources/seep-kit/`：23 个 MCP 工具、战术知识库与 SOP 手册组成的逆向资源包。
 
+## 下载（GitHub Releases）
+
+| 版本 | 发布页 | 附件 |
+|---|---|---|
+| 寒霜破甲工具 2.0.2 | [Releases / v2.0.2](https://github.com/unknowfish-azy/pojia-win/releases/tag/v2.0.2) | `hanshuang-pojia-2.0.2.zip` |
+| 破甲next 1.0（v1.2.0） | [Releases / v1.0](https://github.com/unknowfish-azy/pojia-win/releases/tag/v1.0) | `pojia-workbuddy-win.zip` |
+
+Release 页面直接提供 zip 下载，也可以配合下面的 `安装-2.0.bat` / `安装-1.0.bat` 一键安装。
+
 ## 一键安装（推荐）
 
 访客无需手动解压：下载仓库中的安装器并双击，即可自动下载、校验 SHA256、安装并创建快捷方式。
