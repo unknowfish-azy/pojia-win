@@ -1,0 +1,182 @@
+﻿#requires -Version 4.0
+<#
+.SYNOPSIS
+  寒霜破甲工具 / 破甲next 一键安装器
+
+.DESCRIPTION
+  从 GitHub workbuddy2.0 分支下载对应版本的压缩包，校验 SHA256 后安装到本地，
+  并创建桌面 / 开始菜单快捷方式。
+
+.EXAMPLE
+  .\Install-App.ps1 -Version 2.0
+
+.EXAMPLE
+  .\Install-App.ps1 -Version 1.0 -InstallDir E:\Apps\pojia1 -RunAfter
+
+.EXAMPLE
+  .\Install-App.ps1 -Version 2.0 -ZipPath D:\Downloads\hanshuang-pojia-2.0.2.zip
+#>
+[CmdletBinding()]
+param(
+    [ValidateSet('2.0', '1.0')]
+    [string]$Version = '2.0',
+
+    [string]$InstallDir,
+
+    [string]$ZipPath,
+
+    [switch]$Force,
+
+    [switch]$NoShortcut,
+
+    [switch]$RunAfter
+)
+
+$ErrorActionPreference = 'Stop'
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
+
+$Config = @{
+    '2.0' = @{
+        Name   = '寒霜破甲工具 2.0'
+        Url    = 'https://media.githubusercontent.com/media/unknowfish-azy/pojia-win/workbuddy2.0/hanshuang-pojia-2.0.2.zip'
+        Sha256 = '094bc84247283b05cf701fedef3997798eb3f5f69eb2a712ecd5aab776de4b9f'
+        Entry  = '寒霜破甲工具.exe'
+        Dir    = 'HanshuangPojia-2.0'
+    }
+    '1.0' = @{
+        Name   = '破甲next 1.0 (v1.2.0)'
+        Url    = 'https://raw.githubusercontent.com/unknowfish-azy/pojia-win/workbuddy2.0/pojia-workbuddy-win.zip'
+        Sha256 = '1e27e87ab103bcf92dfd69b6fbae49cf92ee40caa4612977807c717b2894b231'
+        Entry  = 'start-console.bat'
+        Dir    = 'HanshuangPojia-1.0'
+    }
+}
+$c = $Config[$Version]
+
+if (-not $InstallDir) {
+    $InstallDir = Join-Path (Join-Path $env:LOCALAPPDATA 'Programs') $c.Dir
+}
+$InstallDir = [IO.Path]::GetFullPath($InstallDir)
+
+Write-Host '==========================================' -ForegroundColor Cyan
+Write-Host '  寒霜破甲 · 一键安装器' -ForegroundColor Cyan
+Write-Host '==========================================' -ForegroundColor Cyan
+Write-Host ('  版本: {0}' -f $c.Name)
+Write-Host ('  目录: {0}' -f $InstallDir)
+Write-Host ''
+
+if ((Test-Path -LiteralPath $InstallDir) -and ( @(Get-ChildItem -LiteralPath $InstallDir -Force).Count -gt 0 )) {
+    if (-not $Force) {
+        throw ('目标目录已存在且非空: {0}`n如需覆盖请加 -Force 参数。' -f $InstallDir)
+    }
+    Write-Host '目标目录已存在，正在覆盖安装...' -ForegroundColor Yellow
+}
+
+$tmp = Join-Path $env:TEMP ('hanshuang-install-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $tmp -Force | Out-Null
+$zip = $null
+
+try {
+    if ($ZipPath) {
+        $zip = (Resolve-Path -LiteralPath $ZipPath).Path
+        Write-Host ('使用本地安装包: {0}' -f $zip)
+    }
+    else {
+        $zip = Join-Path $tmp 'package.zip'
+        Write-Host ('正在下载安装包（2.0 约 344 MB，请耐心等待）: {0}' -f $c.Url) -ForegroundColor Cyan
+        $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+        if ($curl) {
+            & curl.exe -L --fail --retry 3 --retry-delay 2 --progress-bar -o $zip $c.Url
+            if ($LASTEXITCODE -ne 0) { throw ('下载失败，curl 退出码: {0}' -f $LASTEXITCODE) }
+        }
+        else {
+            Invoke-WebRequest -Uri $c.Url -OutFile $zip -UseBasicParsing
+        }
+    }
+
+    Write-Host '正在校验 SHA256...'
+    $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($hash -ne $c.Sha256) {
+        throw ('SHA256 校验失败：`n  期望: {0}`n  实际: {1}' -f $c.Sha256, $hash)
+    }
+    Write-Host '校验通过。' -ForegroundColor Green
+
+    Write-Host '正在解压...'
+    $extractRoot = Join-Path $tmp 'unpacked'
+    New-Item -ItemType Directory -Path $extractRoot -Force | Out-Null
+    $tar = Get-Command tar.exe -ErrorAction SilentlyContinue
+    if ($tar) {
+        & tar.exe -xf $zip -C $extractRoot
+        if ($LASTEXITCODE -ne 0) { throw ('解压失败，tar 退出码: {0}' -f $LASTEXITCODE) }
+    }
+    else {
+        Expand-Archive -LiteralPath $zip -DestinationPath $extractRoot -Force
+    }
+
+    # 若压缩包内只有一个顶层文件夹，则取其内部为安装源
+    $items = @(Get-ChildItem -LiteralPath $extractRoot -Force)
+    $source = if ($items.Count -eq 1 -and $items[0].PSIsContainer) { $items[0].FullName } else { $extractRoot }
+
+    $entry = Join-Path $source $c.Entry
+    if (-not (Test-Path -LiteralPath $entry)) {
+        throw ('解压后未找到入口文件: {0}' -f $c.Entry)
+    }
+
+    New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
+    Write-Host '正在复制文件...'
+    $robo = Get-Command robocopy.exe -ErrorAction SilentlyContinue
+    if ($robo) {
+        # robocopy /E 会包含隐藏目录（1.0 包内含 .git / .workbuddy）
+        & robocopy.exe $source $InstallDir /E /COPY:DAT /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+        if ($LASTEXITCODE -ge 8) { throw ('复制失败，robocopy 退出码: {0}' -f $LASTEXITCODE) }
+    }
+    else {
+        Get-ChildItem -LiteralPath $source -Force | Copy-Item -Destination $InstallDir -Recurse -Force
+    }
+
+    if (-not $NoShortcut) {
+        Write-Host '正在创建快捷方式...'
+        $wsh = New-Object -ComObject WScript.Shell
+        $target = Join-Path $InstallDir $c.Entry
+        $locations = @(
+            [Environment]::GetFolderPath('Desktop'),
+            (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs')
+        )
+        foreach ($loc in $locations) {
+            if (-not $loc -or -not (Test-Path -LiteralPath $loc)) { continue }
+            $lnk = Join-Path $loc ($c.Name + '.lnk')
+            $sc = $wsh.CreateShortcut($lnk)
+            $sc.TargetPath = $target
+            $sc.WorkingDirectory = $InstallDir
+            $sc.Description = $c.Name
+            $sc.Save()
+        }
+    }
+
+    @(
+        ('version=' + $Version),
+        ('name=' + $c.Name),
+        ('installed=' + (Get-Date -Format o)),
+        ('source=' + $c.Url)
+    ) | Set-Content -LiteralPath (Join-Path $InstallDir 'INSTALL-INFO.txt') -Encoding UTF8
+
+    Write-Host ''
+    Write-Host ('安装完成: {0}' -f $InstallDir) -ForegroundColor Green
+    Write-Host ('启动文件: {0}' -f (Join-Path $InstallDir $c.Entry))
+    Write-Host '卸载方法: 关闭程序后，删除安装目录及桌面 / 开始菜单中的快捷方式。'
+
+    if ($RunAfter) {
+        Start-Process -FilePath (Join-Path $InstallDir $c.Entry) -WorkingDirectory $InstallDir
+    }
+}
+catch {
+    Write-Error ('安装失败: {0}' -f $_.Exception.Message)
+}
+finally {
+    if ($zip -and $ZipPath -and $zip -ne $ZipPath) {
+        Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
+    }
+    if (Test-Path -LiteralPath $tmp) {
+        Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}

@@ -13,6 +13,47 @@ Windows 便携版桌面工具：把自定义的提示词 / 记忆注入到多个
 - 提供卸载 / 还原脚本，可清理注入内容与便携版残留。
 - 自带 `resources/seep-kit/`：23 个 MCP 工具、战术知识库与 SOP 手册组成的逆向资源包。
 
+## 一键安装（推荐）
+
+访客无需手动解压：下载仓库中的安装器并双击，即可自动下载、校验 SHA256、安装并创建快捷方式。
+
+| 文件 | 作用 |
+|---|---|
+| `一键安装.bat` | 交互式菜单，可选 2.0 / 1.0 / 两者都装 |
+| `安装-2.0.bat` | 直接安装寒霜破甲工具 2.0.2（约 344 MB） |
+| `安装-1.0.bat` | 直接安装破甲next 1.0（v1.2.0，约 6 MB） |
+
+默认安装位置：
+
+- 2.0 → `%LOCALAPPDATA%\Programs\HanshuangPojia-2.0`
+- 1.0 → `%LOCALAPPDATA%\Programs\HanshuangPojia-1.0`
+
+> 注意：不要点击 GitHub 页面上的「Code → Download ZIP」来安装 2.0，那样只会得到 Git LFS 指针文件（不是真正的程序）。请用上述安装器，或单独下载 `hanshuang-pojia-2.0.2.zip`。
+
+也可以从任意 PowerShell 一行安装，无需先下载本仓库：
+
+```powershell
+# 安装 2.0
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/unknowfish-azy/pojia-win/workbuddy2.0/Install-App.ps1))) -Version 2.0
+
+# 安装 1.0
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/unknowfish-azy/pojia-win/workbuddy2.0/Install-App.ps1))) -Version 1.0
+```
+
+自定义目录、覆盖安装、安装后启动：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Install-App.ps1 -Version 2.0 -InstallDir E:\Apps\hanshuang -Force -RunAfter
+```
+
+离线安装（已下载 zip）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Install-App.ps1 -Version 2.0 -ZipPath D:\Downloads\hanshuang-pojia-2.0.2.zip
+```
+
+卸载：关闭程序后删除安装目录，以及桌面 / 开始菜单中的快捷方式即可。
+
 ## 快速开始
 
 1. 下载本分支的 `hanshuang-pojia-2.0.2.zip`（或使用 Git LFS 克隆后取同路径文件）。
@@ -26,6 +67,8 @@ Windows 便携版桌面工具：把自定义的提示词 / 记忆注入到多个
 
 | 路径 | 说明 |
 |---|---|
+| `Install-App.ps1` | 一键安装器（下载 / 校验 / 解压 / 快捷方式） |
+| `一键安装.bat` / `安装-2.0.bat` / `安装-1.0.bat` | 双击即用的安装入口 |
 | `寒霜破甲工具.exe` | Electron 主程序（LFS） |
 | `hanshuang-pojia-2.0.2.zip` | 便携版完整压缩包（LFS） |
 | `resources/app.asar` | 应用主体代码（Electron + React 前端） |
